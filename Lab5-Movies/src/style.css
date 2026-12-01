@@ -23,11 +23,6 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-h1 {
-    margin-top: 0;
-    text-align: center;
-}
-
 h2 {
     margin-top: 0;
 }
@@ -64,58 +59,6 @@ ul {
     list-style: none;
     padding: 0;
     margin: 0;
-}
-
-/* ---------- Movies ---------- */
-
-.movie {
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 12px;
-}
-
-.movie-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.movie h3 {
-    margin: 0;
-}
-
-.remove {
-    border: none;
-    background: #e53935;
-    color: white;
-    padding: 6px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.star {
-    border: none;
-    background: none;
-    font-size: 22px;
-    cursor: pointer;
-    padding: 2px;
-}
-
-.given {
-    margin: 4px 0 8px;
-    color: #666;
-    font-size: 14px;
-}
-
-.movie textarea {
-    width: 100%;
-    min-height: 50px;
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-family: inherit;
-    resize: vertical;
 }
 
 /* ---------- Comments ---------- */

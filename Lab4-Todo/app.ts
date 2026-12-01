@@ -4,153 +4,101 @@ interface Todo {
     completed: boolean;
 }
 
-type Filter = "all" | "active" | "completed";
+let todos: Todo[] = [
+    { id: 1, text: "See Lecture", completed: false },
+    { id: 2, text: "Solve assignment", completed: false },
+];
+let filter: string = "all";
+let editingId: number = 0;
 
-class TodoApp {
-    private todos: Todo[] = [];
-    private filter: Filter = "all";
-    private nextId: number = 1;
-    private editingId: number | null = null;
+const input = document.getElementById("new-todo") as HTMLInputElement;
+const list = document.getElementById("list") as HTMLUListElement;
+const count = document.getElementById("count") as HTMLSpanElement;
 
-    private input = document.getElementById("new-todo") as HTMLInputElement;
-    private list = document.getElementById("list") as HTMLUListElement;
-    private count = document.getElementById("count") as HTMLSpanElement;
-
-    constructor() {
-        this.addTodo("See Lecture");
-        this.addTodo("Solve assignment");
-
-        document.getElementById("add-btn")!.addEventListener("click", () => this.addTodo(this.input.value));
-        this.input.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                this.addTodo(this.input.value);
-            }
-        });
-
-        document.getElementById("filters")!.addEventListener("click", (e) => {
-            const button = e.target as HTMLElement;
-            if (button.dataset.filter) {
-                this.filter = button.dataset.filter as Filter;
-                this.render();
-            }
-        });
-
-        document.getElementById("clear-completed")!.addEventListener("click", () => {
-            this.todos = this.todos.filter((todo) => !todo.completed);
-            this.render();
-        });
-
-        document.getElementById("clear-all")!.addEventListener("click", () => {
-            this.todos = [];
-            this.render();
-        });
-    }
-
-    addTodo(text: string): void {
-        const trimmed = text.trim();
-        if (trimmed === "") {
-            return;
-        }
-        this.todos = [...this.todos, { id: this.nextId++, text: trimmed, completed: false }];
-        this.input.value = "";
-        this.render();
-    }
-
-    toggleTodo(id: number): void {
-        this.todos = this.todos.map((todo) =>
-            todo.id === id ? { ...todo, completed: !todo.completed } : todo
-        );
-        this.render();
-    }
-
-    deleteTodo(id: number): void {
-        this.todos = this.todos.filter((todo) => todo.id !== id);
-        this.render();
-    }
-
-    saveEdit(id: number, text: string): void {
-        if (this.editingId !== id) {
-            return;
-        }
-        const trimmed = text.trim();
-        this.editingId = null;
-        if (trimmed === "") {
-            this.deleteTodo(id);
-            return;
-        }
-        this.todos = this.todos.map((todo) =>
-            todo.id === id ? { ...todo, text: trimmed } : todo
-        );
-        this.render();
-    }
-
-    visibleTodos(): Todo[] {
-        if (this.filter === "active") {
-            return this.todos.filter((todo) => !todo.completed);
-        }
-        if (this.filter === "completed") {
-            return this.todos.filter((todo) => todo.completed);
-        }
-        return this.todos;
-    }
-
-    render(): void {
-        this.list.innerHTML = "";
-
-        this.visibleTodos().forEach((todo) => {
-            const li = document.createElement("li");
-            if (todo.completed) {
-                li.className = "done";
-            }
-
-            const checkbox = document.createElement("input");
-            checkbox.type = "checkbox";
-            checkbox.checked = todo.completed;
-            checkbox.addEventListener("change", () => this.toggleTodo(todo.id));
-            li.appendChild(checkbox);
-
-            const del = document.createElement("button");
-            del.className = "delete";
-            del.textContent = "\u{1F5D1}";
-            del.addEventListener("click", () => this.deleteTodo(todo.id));
-
-            if (todo.id === this.editingId) {
-                const editBox = document.createElement("input");
-                editBox.className = "edit-input";
-                editBox.value = todo.text;
-                editBox.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter") {
-                        this.saveEdit(todo.id, editBox.value);
-                    } else if (e.key === "Escape") {
-                        this.editingId = null;
-                        this.render();
-                    }
-                });
-                editBox.addEventListener("blur", () => this.saveEdit(todo.id, editBox.value));
-                li.appendChild(editBox);
-                li.appendChild(del);
-                this.list.appendChild(li);
-                editBox.focus();
-            } else {
-                const label = document.createElement("span");
-                label.textContent = todo.text;
-                label.addEventListener("dblclick", () => {
-                    this.editingId = todo.id;
-                    this.render();
-                });
-                li.appendChild(label);
-                li.appendChild(del);
-                this.list.appendChild(li);
-            }
-        });
-
-        const left = this.todos.filter((todo) => !todo.completed).length;
-        this.count.textContent = `${left} ${left === 1 ? "item" : "items"} left`;
-
-        document.querySelectorAll<HTMLElement>(".filter").forEach((button) => {
-            button.classList.toggle("active", button.dataset.filter === this.filter);
-        });
-    }
+function addTodo(): void {
+    if (input.value === "") return;
+    todos.push({ id: Date.now(), text: input.value, completed: false });
+    input.value = "";
+    render();
 }
 
-new TodoApp().render();
+function render(): void {
+    list.innerHTML = "";
+
+    let shown: Todo[] = todos;
+    if (filter === "active") shown = todos.filter((t) => !t.completed);
+    if (filter === "completed") shown = todos.filter((t) => t.completed);
+
+    for (const todo of shown) {
+        const li = document.createElement("li");
+        if (todo.completed) li.className = "done";
+        list.appendChild(li);
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.onchange = () => {
+            todo.completed = checkbox.checked;
+            render();
+        };
+        li.appendChild(checkbox);
+
+        if (todo.id === editingId) {
+            const editBox = document.createElement("input");
+            editBox.className = "edit-input";
+            editBox.value = todo.text;
+            editBox.onkeydown = (e) => {
+                if (e.key === "Enter") {
+                    todo.text = editBox.value;
+                    editingId = 0;
+                    render();
+                }
+            };
+            li.appendChild(editBox);
+            editBox.focus();
+        } else {
+            const label = document.createElement("span");
+            label.textContent = todo.text;
+            label.ondblclick = () => {
+                editingId = todo.id;
+                render();
+            };
+            li.appendChild(label);
+        }
+
+        const del = document.createElement("button");
+        del.className = "delete";
+        del.textContent = "🗑";
+        del.onclick = () => {
+            todos = todos.filter((t) => t !== todo);
+            render();
+        };
+        li.appendChild(del);
+    }
+
+    const left = todos.filter((t) => !t.completed).length;
+    count.textContent = left + " items left";
+}
+
+document.getElementById("add-btn")!.onclick = addTodo;
+
+document.querySelectorAll<HTMLButtonElement>(".filter").forEach((button) => {
+    button.onclick = () => {
+        filter = button.dataset.filter!;
+        document.querySelector(".filter.active")!.classList.remove("active");
+        button.classList.add("active");
+        render();
+    };
+});
+
+document.getElementById("clear-completed")!.onclick = () => {
+    todos = todos.filter((t) => !t.completed);
+    render();
+};
+
+document.getElementById("clear-all")!.onclick = () => {
+    todos = [];
+    render();
+};
+
+render();

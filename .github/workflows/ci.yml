@@ -1,0 +1,27 @@
+name: CI
+
+# When it runs: every push and every pull request to main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # The backend is in a subfolder, so every "run" command starts there
+    defaults:
+      run:
+        working-directory: Lab10-Deployment/server
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Lab10-Deployment/server/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Docker build check
+        run: docker build -t course-api .

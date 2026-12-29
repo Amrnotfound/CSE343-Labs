@@ -1,0 +1,19 @@
+# docker compose up --build  -> starts the API and MongoDB together
+services:
+  server:
+    build: .
+    ports:
+      - "5000:5000" # laptop port : container port
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/course-api # "mongo" = the service name below
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db # keeps the data when the container is deleted
+
+volumes:
+  mongo-data:
